@@ -1,4 +1,8 @@
-# Creating your own database
+# Basic SQL
+
+Hive speaks an sql dialect which feels to be very similar to mysql at first...
+
+## Creating your own database
 
 Let's see what we've got here!
 ```sql
@@ -106,6 +110,8 @@ select a.name, count(*) c
   group by b.author_id, a.name having c >=3 ;
 ```
 
+https://cwiki.apache.org/confluence/display/Hive/LanguageManual+DDL
+
 # Storage on HDFS
 
 Let's return to creating databases and tables. How are tables stored?
@@ -163,11 +169,11 @@ show create table b1;
 
 # Partitioning
 
-With partitions you can split your tables into parts based on some columns.
+With partitions you can split your tables into partitions based on some columns.
 To improve performance and make tables easier to manage, Hive tables are almost
 always partitioned.
 
-Creating a partitioned table:
+#### Creating a partitioned table
 
 ```sql
 select count(*) from tpcds.customer where c_birth_month=2;
@@ -179,28 +185,63 @@ select * from c2;
 describe c2;
 ```
 
-Inserting into a partitioned table:
+#### Insert data into a partitioned table
 
 ```sql
 insert into table c2 partition (c_birth_month=1) values (111), (222), (333);
-insert into table c2 partition (c_birth_month=1) values (1), (2);
-insert into table c2 partition (c_birth_month=2) values (444), (555);
+insert into table c2 partition (c_birth_month=2) values (1), (2);
+insert into table c2 partition (c_birth_month=3) values (444), (555);
 
 select * from c2;
 ```
 
-Now load data to this table from the TPCDS table:
+#### Populating a partitioned table
+
+Load data to this table from the TPCDS table:
 
 ```sql
 insert overwrite table c2 partition (c_birth_month=1)
   select c_customer_sk from tpcds.customer where c_birth_month=1;
 
 insert into table c2 partition (c_birth_month=2)
-  select c_customer_sk from c1 where c_birth_month=2;
+  select c_customer_sk from tpcds.customer where c_birth_month=2;
 
-insert into table c2 partition (c_birth_month=3)
-  select c_customer_sk from c1 where c_birth_month=3;
+insert overwrite table c2 partition (c_birth_month=3)
+  select c_customer_sk from tpcds.customer where c_birth_month=3;
+```
 
+The values 1,111,444 are not in tpcds.customer...
+```sql
+select count(*) from tpcds.customer where c_customer_sk in (1,111,444);
+```
+
+Will this query return anything?
+```sql
+select * from c2 where c_customer_sk in (1,111,444);
+```
+
+#### Removing data from a partitioned table
+```sql
+truncate c2;
+show partitions c2;
+alter table drop partition (c_birth_month=1);
+show partitions c2;
+alter table drop partition (c_birth_month!=1);
+show partitions c2;
+```
+
+#### Multiple inserts (Hive extension)
+
+```sql
+from tpcds.customer
+insert overwrite table c2 partition (c_birth_month=1) select c_customer_sk
+insert overwrite table c2 partition (c_birth_month=2) select c_customer_sk
+insert overwrite table c2 partition (c_birth_month=3) select c_customer_sk
+;
+```
+
+#### Dynamic partitioning
+```sql
 insert overwrite table c2 partition (c_birth_month)
   select c_customer_sk,c_birth_month from tpcds.customer;
 
