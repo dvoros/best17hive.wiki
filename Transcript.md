@@ -470,13 +470,14 @@ set hive.cbo.enable=true;
 
 ### Join order
 
-left deep
+#### left deep
+
 ![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_1.png)
 
-bushy
+#### bushy
 ![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_2.png)
 
-consider the following tables
+#### consider the following tables
 ![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_3.png)
 
 ![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_4.png)
