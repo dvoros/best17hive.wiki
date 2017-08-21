@@ -63,8 +63,31 @@ ADD JAR /tmp/xmlserde.jar;
 CREATE DATABASE discogs;
 USE discogs;
 
-DROP TABLE IF EXISTS discogs_release_xml;
+DROP TABLE IF EXISTS discogs_artist_xml;
+CREATE TABLE discogs_artist_xml(name STRING, realname STRING, namevariations ARRAY<STRING>,
+  aliases ARRAY<STRING>, profile STRING, members ARRAY<STRING>, groups ARRAY<STRING>, images ARRAY<STRING>, urls ARRAY<STRING>)
+ROW FORMAT SERDE 'com.ibm.spss.hive.serde2.xml.XmlSerDe'
+WITH SERDEPROPERTIES (
+"column.xpath.name"="/artist/name/text()",
+"column.xpath.realname"="/artist/realname/text()",
+"column.xpath.namevariations"="/artist/namevariations/name/text()",
+"column.xpath.aliases"="/artist/aliases/name/text()",
+"column.xpath.profile"="/artist/profile/text()",
+"column.xpath.members"="/artist/members/name/text()",
+"column.xpath.groups"="/artist/groups/name/text()",
+"column.xpath.images"="/artist/images/image/@uri",
+"column.xpath.urls"="/artist/urls/url/text()"
+)
+STORED AS
+INPUTFORMAT 'com.ibm.spss.hive.serde2.xml.XmlInputFormat'
+OUTPUTFORMAT 'org.apache.hadoop.hive.ql.io.IgnoreKeyTextOutputFormat'
+TBLPROPERTIES (
+"xmlinput.start"="<artist>",
+"xmlinput.end"="</artist>"
+);
+LOAD DATA INPATH '/tmp/artists-clean.xml' INTO TABLE discogs_artist_xml;
 
+DROP TABLE IF EXISTS discogs_release_xml;
 CREATE TABLE discogs_release_xml(artist_names ARRAY<STRING>, label_names ARRAY<STRING>,
   title STRING, genres ARRAY<STRING>, styles ARRAY<STRING>, country STRING, released STRING)
 ROW FORMAT SERDE 'com.ibm.spss.hive.serde2.xml.XmlSerDe'
@@ -84,15 +107,44 @@ TBLPROPERTIES (
 "xmlinput.start"="<release ",
 "xmlinput.end"="</release>"
 );
-
+DROP TABLE IF EXISTS discogs_label_orc;
 LOAD DATA INPATH '/tmp/releases-clean.xml' INTO TABLE discogs_release_xml;
+
+DROP TABLE IF EXISTS discogs_label_xml;
+CREATE TABLE discogs_label_xml(name STRING, parentlabel STRING,
+  sublabels ARRAY<STRING>, contactinfo STRING,
+  profile STRING, images ARRAY<STRING>, urls ARRAY<STRING>)
+ROW FORMAT SERDE 'com.ibm.spss.hive.serde2.xml.XmlSerDe'
+WITH SERDEPROPERTIES (
+"column.xpath.name"="/label/name/text()",
+"column.xpath.parentlabel"="/label/parentLabel/text()",
+"column.xpath.sublabels"="/label/sublabels/label/text()",
+"column.xpath.contactinfo"="/label/contactinfo/text()",
+"column.xpath.profile"="/label/profile/text()",
+"column.xpath.images"="/artist/images/image/@uri",
+"column.xpath.urls"="/artist/urls/url/text()"
+)
+STORED AS
+INPUTFORMAT 'com.ibm.spss.hive.serde2.xml.XmlInputFormat'
+OUTPUTFORMAT 'org.apache.hadoop.hive.ql.io.IgnoreKeyTextOutputFormat'
+TBLPROPERTIES (
+"xmlinput.start"="<label>",
+"xmlinput.end"="</label>"
+);
+LOAD DATA INPATH '/tmp/labels-clean.xml' INTO TABLE discogs_label_xml;
 ```
 
 ## Create ORC tables
 
 ```
+DROP TABLE IF EXISTS discogs_artist_orc;
+CREATE TABLE discogs_artist_orc STORED AS ORC AS SELECT * FROM discogs_artist_xml SORT BY name;
+
 DROP TABLE IF EXISTS discogs_release_orc;
 CREATE TABLE discogs_release_orc STORED AS ORC AS SELECT * FROM discogs_release_xml SORT BY title;
+
+DROP TABLE IF EXISTS discogs_label_orc;
+CREATE TABLE discogs_label_orc STORED AS ORC AS SELECT * FROM discogs_label_xml SORT BY name;
 ```
 
 ## Get ORC files
