@@ -425,7 +425,7 @@ Ambari has a feature for this
 
 ## Cost based optimizer
 
-CBO is still in development...so there might be corner cases when it bails out...
+CBO is still in development - so there might be corner cases when it bails out...
 
 ```sql
 explain
@@ -441,9 +441,9 @@ explain
  where b.author_id = a.id group by b.author_id, a.name having count(*) >=3 ;
 ```
 
-## Logical optimization
+### Logical optimization
 
-The CBO does consider propagating conditions by logic.
+The CBO may consider propagating conditions by logic.
 ```sql
 set hive.cbo.enable=false;
 
@@ -467,6 +467,26 @@ where (ca.ca_country='United States' and ca_address_sk = 26487 and c_current_add
 
 set hive.cbo.enable=true;
 ```
+
+### Join order
+
+left deep
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_1.png)
+
+bushy
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_2.png)
+
+consider the following tables
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_3.png)
+
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_4.png)
+
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_5.png)
+
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_9.png)
+
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_10.png)
+
 
 
 # Statistics
@@ -500,9 +520,20 @@ It holds informations about:
 * min/max
 
 
-# Join
 
-## Merge join - full shuffle
+# Joins
+
+The utilized join type is choosen by the TezCompiler.
+
+## Shuffle join (Merge Join)
+
+* "reduce-side" join.
+
+  * Data sorted/shuffled to reducers based on the
+join keys
+  * Both sides of join streamed to Reducer, Merge
+join performed
+* This is the default/fallback join type.
 
 ```sql
 set hive.explain.user=false;
@@ -532,7 +563,12 @@ where (ca.ca_country='United States' and c_current_addr_sk = 26487)
  or (ca.ca_country='United States' and c_current_addr_sk = 2001);
 ```
 
-## mapjoin
+## Mapjoin
+
+* small table must fit into memory
+* small table broadcast to all tasks streaming the big table
+* no shuffle/reducer
+* outer table support only on big table
 
 ```sql
 set hive.explain.user=false;
@@ -560,6 +596,40 @@ where (ca.ca_country='United States' and c_current_addr_sk = 26487)
  or (ca.ca_country='United States' and c_current_addr_sk = 2001);
 ```
 
+## Bucket Map Join
+
+* Small table is dynamically bucketed and sent to the appropriate buckets of the large table
+* Largest table must be bucketed on join key
+* Small table must be able to fit in memory!
+  * Small table / # Buckets <= NoConditionalTaskSize
+
+```sql
+set hive.auto.convert.join.noconditionaltask.size=1000;
+
+create table t_bucket_big(c_customer_sk int) clustered by (c_customer_sk) into 32 buckets;  
+create table t_bucket_small(c_customer_sk int);  
+
+from tpcds.customer
+insert overwrite t_bucket_big select c_customer_sk
+insert overwrite t_bucket_small select c_customer_sk where id%100==0
+;
+
+explain analyze
+select * from t_bucket_big b join t_bucket_small s on (b.c_customer_sk=s.c_customer_sk);
+
+```
+
+## Dynamically partitioned HashJoin
+
+* Reduce-side join
+* Can use when tables are too large for
+MapJoin, potentially faster than ShuffleJoin
+* All tables dynamically bucketed/partitioned
+based on the # Reducers, each bucket for each
+table sent to the same reducer using unsorted
+edge.
+* Small table must be able to fit in memory!
+  * Small Table Size / # Reducers <= NoConditionalTaskSize
 
 # Vectorization
 
