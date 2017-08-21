@@ -301,6 +301,26 @@ Try to find out:
  - Where were the most robberies (category = ROBBERY)?
  - Do criminals take a break on the weekends?
 
+# Execution engines
+
+TODO-Dani: MR + Tez + LLAP
+
+```sql
+set hive.execution.engine=mr;
+set hive.execution.engine=tez;
+
+select count(*), c_birth_month from customer group by c_birth_month;
+explain select count(*),c_birth_month from customer group by c_birth_month;
+select count(*) from customer where c_birth_month = 6;
+explain select count(*) from customer where c_birth_month = 6;
+```
+
+## Tez UI
+
+TODO-Dani
+
+There are all kind of counters being collected...take a look at the earlier ORC sort by-s background.
+
 # Explain, optimization
 
 ## Getting started with explains
@@ -357,10 +377,6 @@ explain analyze
  where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
 ```
 
-### Tez UI
-
-There are all kind of counters being collected...take a look at the earlier ORC sort by-s background.
-
 ### Visual Explain
 
 Ambari has a feature for this
@@ -384,11 +400,37 @@ explain
  where b.author_id = a.id group by b.author_id, a.name having count(*) >=3 ;
 ```
 
+## Logical optimization
 
-## A few words about statistics
+The CBO does consider propagating conditions by logic.
+```sql
+set hive.cbo.enable=false;
+
+explain analyze
+select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
+join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
+where (ca.ca_country='United States' and c_current_addr_sk = 26487)
+ or (ca.ca_country='United States' and c_current_addr_sk = 2001);
+
+explain analyze
+select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
+join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
+where (ca.ca_country='United States' and ca_address_sk = 26487)
+ or (ca.ca_country='United States' and ca_address_sk = 2001);
+
+explain analyze
+select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
+join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
+where (ca.ca_country='United States' and ca_address_sk = 26487 and c_current_addr_sk = 26487)
+ or (ca.ca_country='United States' and ca_address_sk = 2001 and c_current_addr_sk = 2001);
+
+set hive.cbo.enable=true;
+```
 
 
-How can it be checked...updated?
+# Statistics
+
+How to check and update statistics:
 
 ```sql
 select count(*) from customer;
@@ -416,83 +458,6 @@ It holds informations about:
 * data size
 * min/max
 
-
-## Logical optimization
-
-
-The CBO does consider propagating conditions by logic.
-```sql
-set hive.cbo.enable=false;
-
-explain analyze
-select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
-join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
-where (ca.ca_country='United States' and c_current_addr_sk = 26487)
- or (ca.ca_country='United States' and c_current_addr_sk = 2001);
-
-explain analyze
-select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
-join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
-where (ca.ca_country='United States' and ca_address_sk = 26487)
- or (ca.ca_country='United States' and ca_address_sk = 2001);
-
-explain analyze
-select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
-join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
-where (ca.ca_country='United States' and ca_address_sk = 26487 and c_current_addr_sk = 26487)
- or (ca.ca_country='United States' and ca_address_sk = 2001 and c_current_addr_sk = 2001);
-
-set hive.cbo.enable=true;
-```
-
-## Sort by
-
-There are some custom language extensions which are usefull...like `SORT BY`.
-
-```sql
-drop table if exists tmp3;
-drop table if exists tmp3x;
-explain create table tmp3 as select c_first_name, c_last_name from tpcds_text_2.customer order by c_first_name;
-create table tmp3 as select c_first_name, c_last_name from tpcds_text_2.customer order by c_first_name;
-
-explain create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer sort by c_first_name;
-create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer distribute by c_last_name sort by c_first_name;
-```
-
-Take a look at the tez ui.
-
-
-## Partition pruning
-
-When the partition is not touched
-
-
-## count(distinct)
-
-
-```sql
-
-set hive.cbo.enable=false;
-
-explain
-select 'cbo-off',count(distinct c_birth_month) from customer;
-
-select 'cbo-off',count(distinct c_birth_month) from customer;
-
-explain
-select 'advised',count(*) from (select distinct c_birth_month from customer) t;
-
-select 'advised',count(*) from (select distinct c_birth_month from customer) t;
-
-
-set hive.cbo.enable=true;
-
-explain
-select 'cbo-on',count(distinct c_birth_month) from customer;
-
-select 'cbo-on',count(distinct c_birth_month) from customer;
-
-```
 
 # Join
 
@@ -552,8 +517,66 @@ select c_customer_sk,ca_address_sk,c_current_addr_sk from tpcds.customer c
 join tpcds.customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
 where (ca.ca_country='United States' and c_current_addr_sk = 26487)
  or (ca.ca_country='United States' and c_current_addr_sk = 2001);
-
 ```
+
+
+# Vectorization
+
+```sql
+set hive.vectorized.execution.enabled = true;
+set hive.vectorized.execution.reduce.enabled = true;
+
+set hive.vectorized.execution.enabled = false;
+set hive.vectorized.execution.reduce.enabled = false;
+
+drop table tx;
+create table tx as
+  select (x+100)/(x-100)*x*(x+23) / ((x -1) /100) / (x-1234)
+  from (select c_customer_sk x from customer) t;
+```
+
+
+# Analytical functions
+
+```sql
+select t.sk, c.c_first_name, t.c_birth_month
+  from (
+    select c_birth_month, max(c_customer_sk) sk from customer group by c_birth_month
+  ) t
+  inner join customer c
+  on t.sk = c.c_customer_sk;
+
+-- rewritten query, using analytical funtctions
+
+select * , rank()
+  over (partition by c_birth_month order by c_customer_sk desc) as rank
+  from customer limit 10;
+
+select * from (
+    select c_first_name, c_birth_month, c_customer_sk , rank()
+    over (partition by c_birth_month order by c_customer_sk desc) as rank from customer
+  ) ranked
+  where ranked.rank =1
+```
+
+
+# Lateral view
+
+```sql
+create table tt1 (id int, arr array<int>);
+insert into table tt1 select 20, array(5,6,7,8,9);
+insert into table tt1 select 10, array(1,2,3);
+select * from tt1;
+select id, arr[0], arr[2] from tt1;
+
+select id, a from tt1 lateral view explode (arr) aaa as a;
+
+create table tt2 (id int, s string);
+insert into tt2 values (1, "a,b,c"), (2, "x,y,z,w");
+select id, split(s,",") from tt2;
+select id, a from tt2 lateral view explode (split(s,",")) bbb as a;
+```
+
 
 # Misc
 
@@ -593,96 +616,48 @@ select xpath ('<a><b id="1"><c/></b><b id="2"><c/></b></a>',
   '/descendant::c/ancestor::b/@id');
 ```
 
-## Lateral view
+
+## Sort by
+
+There are some custom language extensions which are usefull...like `SORT BY`.
 
 ```sql
-create table tt1 (id int, arr array<int>);
-insert into table tt1 select 20, array(5,6,7,8,9);
-insert into table tt1 select 10, array(1,2,3);
-select * from tt1;
-select id, arr[0], arr[2] from tt1;
+drop table if exists tmp3;
+drop table if exists tmp3x;
+explain create table tmp3 as select c_first_name, c_last_name from tpcds_text_2.customer order by c_first_name;
+create table tmp3 as select c_first_name, c_last_name from tpcds_text_2.customer order by c_first_name;
 
-select id, a from tt1 lateral view explode (arr) aaa as a;
-
-create table tt2 (id int, s string);
-insert into tt2 values (1, "a,b,c"), (2, "x,y,z,w");
-select id, split(s,",") from tt2;
-select id, a from tt2 lateral view explode (split(s,",")) bbb as a;
+explain create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer sort by c_first_name;
+create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer distribute by c_last_name sort by c_first_name;
 ```
 
-## Tez
+Take a look at the tez ui.
+
+
+## Partition pruning
+
+When the partition is not touched
+
+
+## count(distinct)
+
 
 ```sql
-set hive.execution.engine=mr;
-set hive.execution.engine=tez;
+set hive.cbo.enable=false;
 
-select count(*), c_birth_month from customer group by c_birth_month;
-explain select count(*),c_birth_month from customer group by c_birth_month;
-select count(*) from customer where c_birth_month = 6;
-explain select count(*) from customer where c_birth_month = 6;
+explain
+select 'cbo-off',count(distinct c_birth_month) from customer;
+select 'cbo-off',count(distinct c_birth_month) from customer;
 
-```
+explain
+select 'advised',count(*) from (select distinct c_birth_month from customer) t;
+select 'advised',count(*) from (select distinct c_birth_month from customer) t;
 
-## Vectorization
+set hive.cbo.enable=true;
 
-```sql
-set hive.vectorized.execution.enabled = true;
-set hive.vectorized.execution.reduce.enabled = true;
-
-set hive.vectorized.execution.enabled = false;
-set hive.vectorized.execution.reduce.enabled = false;
-
-drop table tx;
-create table tx as
-  select (x+100)/(x-100)*x*(x+23) / ((x -1) /100) / (x-1234)
-  from (select c_customer_sk x from customer) t;
-```
-
-
-## Analytical functions
-
-```sql
-select t.sk, c.c_first_name, t.c_birth_month
-  from (
-    select c_birth_month, max(c_customer_sk) sk from customer group by c_birth_month
-  ) t
-  inner join customer c
-  on t.sk = c.c_customer_sk;
-
--- rewritten query, using analytical funtctions
-
-select * , rank()
-  over (partition by c_birth_month order by c_customer_sk desc) as rank
-  from customer limit 10;
-
-select * from (
-    select c_first_name, c_birth_month, c_customer_sk , rank()
-    over (partition by c_birth_month order by c_customer_sk desc) as rank from customer
-  ) ranked
-  where ranked.rank =1
-```
-
-## Q
- 
-```sql
- explain
-select
-    dt.d_year,
-    item.i_brand_id brand_id,
-    item.i_brand brand,
-    sum(ss_ext_sales_price) sum_agg
-from
-    date_dim dt,
-    store_sales,
-    item
-where
-    dt.d_date_sk = store_sales.ss_sold_date_sk
-        and store_sales.ss_item_sk = item.i_item_sk
-        and item.i_manufact_id = 436
-        and dt.d_moy = 12
-group by dt.d_year , item.i_brand , item.i_brand_id
-order by dt.d_year , sum_agg desc , brand_id
-limit 10;
+explain
+select 'cbo-on',count(distinct c_birth_month) from customer;
+select 'cbo-on',count(distinct c_birth_month) from customer;
 ```
 
 
