@@ -649,6 +649,37 @@ create table tx as
   from (select c_customer_sk x from customer) t;
 ```
 
+# Enhanced aggregation
+
+We've already seen GROUP BY, but there's also GROUPING SETS, ROLLUP, and CUBE.
+
+```sql
+-- Plain vanilla GROUP BY on the police dataset
+SELECT 
+	category,
+	description,
+	dayofweek,
+	count(incidntnum)
+FROM police.orc_police
+GROUP BY
+	category,
+	description,
+	dayofweek;
+
+-- GROUP BY WITH ROLLUP
+SELECT
+	category,
+	description,
+	dayofweek,
+	COUNT(incidntnum)
+FROM police.orc_police
+GROUP BY
+	category,
+	description,
+	dayofweek
+WITH ROLLUP;
+
+```
 
 # Analytical functions
 
