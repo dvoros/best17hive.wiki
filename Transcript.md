@@ -368,7 +368,7 @@ select count(*) from customer where c_birth_month = 6;
 explain select count(*) from customer where c_birth_month = 6;
 ```
 
-## Tez UI
+## Tez View
 
 Let's take a look at a visual representation of the queries we've run recently!
 Start here https://veszprem17.azurehdinsight.net and click on the Tez view in the
@@ -816,7 +816,7 @@ explain create table tmp3x as select c_first_name, c_last_name from tpcds_text_2
 create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer distribute by c_last_name sort by c_first_name;
 ```
 
-Take a look at the tez ui.
+Take a look at the Tez View.
 
 
 ## Partition pruning
