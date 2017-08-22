@@ -471,8 +471,6 @@ set hive.cbo.enable=true;
 How to check and update statistics:
 
 ```sql
-select count(*) from customer;
-
 set hive.stats.autogather=false;
 
 drop table ccc;
@@ -509,13 +507,16 @@ It holds informations about:
 #### consider the following tables
 ![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_3.png)
 
-![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_4.png)
+# STORY of the tables
 
 ![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_5.png)
 
-![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_9.png)
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_4.png)
+
 
 ![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_10.png)
+
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_9.png)
 
 
 
