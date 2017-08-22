@@ -300,7 +300,11 @@ Now let's try something new, updating a row.
 
 ```
 update t1 set b = "B" where a = 2;
-``` 
+```
+
+There are other supported file formats (RCFile, Avro, Parquet, Sequencefile,
+etc.). The reason we've chosen ORC for further inspection is because that's
+currently the only format that supports ACID tables.
 
 # ACID
 
@@ -366,19 +370,12 @@ explain select count(*) from customer where c_birth_month = 6;
 
 ## Tez UI
 
-TODO-Dani
+Let's take a look at a visual representation of the queries we've run recently!
+Start here https://veszprem17.azurehdinsight.net and click on the Tez view in the
+top right menu.
 
-Search tezui for tables read:
-
-* compare counters: bytes_read
-  * yourname.police_time
-  * yourname.police_sorted
-* take a look at the dag
-  * yourname.police_sorted
-  * yourname.police_ordered
-
-
-There are all kind of counters being collected...take a look at the earlier ORC sort by-s background.
+Let's check the DAG for a Tez query and look at it's Graphical view. Also check
+the WASB_BYTES_READ metric on the DAG Counters tab.
 
 # Explain, optimization
 
