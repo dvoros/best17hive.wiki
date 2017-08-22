@@ -76,14 +76,17 @@ select count(*) from
   (select count(*) c, author_id from books group by author_id) t;
 ```
 
-and joins
+Joining
+```sql
+select a.name, b.title from books b join authors a on b.author_id = a.id;
+```
 
+Other join types
 ```sql
 select a.name, b.title from books b left outer join authors a on b.author_id = a.id;
 select a.name, b.title from books b right outer join authors a on b.author_id = a.id;
 select a.name, b.title from books b full outer join authors a on b.author_id = a.id;
 select a.name, b.title from books b inner join authors a on b.author_id = a.id;
-select a.name, b.title from books b join authors a on b.author_id = a.id;
 
 select a.name, b.title from books b, authors a where b.author_id = a.id;
 ```
@@ -158,13 +161,13 @@ show databases;
 
 show tables;
 
-describe customer;
+describe tpcds.customer;
 
 describe extended tpcds.customer;
 
 describe formatted tpcds.customer;
 
-show create table b1;
+show create table t1;
 ```
 
 # Partitioning
