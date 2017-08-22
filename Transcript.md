@@ -550,21 +550,6 @@ where (ca.ca_country='United States' and c_current_addr_sk = 26487)
  or (ca.ca_country='United States' and c_current_addr_sk = 2001);
 ```
 
-### semijoin reduction
-
-```sql
-set hive.explain.user=false;
-set hive.auto.convert.join=false;
-set hive.tez.dynamic.semijoin.reduction=true;
-
-
-explain
-select c_customer_sk,ca_address_sk,c_current_addr_sk from tpcds.customer c
-join tpcds.customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
-where (ca.ca_country='United States' and c_current_addr_sk = 26487)
- or (ca.ca_country='United States' and c_current_addr_sk = 2001);
-```
-
 ### Mapjoin
 
 * small table must fit into memory
@@ -605,22 +590,6 @@ where (ca.ca_country='United States' and c_current_addr_sk = 26487)
 * Small table must be able to fit in memory!
   * Small table / # Buckets <= NoConditionalTaskSize
 
-```sql
-set hive.auto.convert.join.noconditionaltask.size=1000;
-
-create table t_bucket_big(c_customer_sk int) clustered by (c_customer_sk) into 32 buckets;  
-create table t_bucket_small(c_customer_sk int);  
-
-from tpcds.customer
-insert overwrite t_bucket_big select c_customer_sk
-insert overwrite t_bucket_small select c_customer_sk where id%100==0
-;
-
-explain analyze
-select * from t_bucket_big b join t_bucket_small s on (b.c_customer_sk=s.c_customer_sk);
-
-```
-
 ### Dynamically partitioned HashJoin
 
 * Reduce-side join
@@ -632,6 +601,28 @@ table sent to the same reducer using unsorted
 edge.
 * Small table must be able to fit in memory!
   * Small Table Size / # Reducers <= NoConditionalTaskSize
+
+
+```sql
+set hive.auto.convert.join.noconditionaltask.size=100000;
+set hive.optimize.bucketmapjoin = true;
+set hive.optimize.bucketmapjoin.sortedmerge = true;
+set mapred.reduce.tasks = 8;
+
+drop table t_bucket_big;
+drop table t_bucket_small;
+create table t_bucket_big(c_customer_sk int) ;
+create table t_bucket_small(c_customer_sk int);  
+
+from tpcds.customer
+insert overwrite table t_bucket_big select c_customer_sk
+insert overwrite table t_bucket_small select c_customer_sk where c_customer_sk%100==0
+;
+
+explain 
+select * from t_bucket_small b join t_bucket_big s on (b.c_customer_sk=s.c_customer_sk);
+
+```
 
 ## Vectorization
 
