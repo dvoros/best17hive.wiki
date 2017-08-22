@@ -392,19 +392,6 @@ lets add a filter... and view a few more
 ```sql
 explain select * from books where id = 10;
 explain select title from books where id = 10;
-explain select author_id from books where id = 10;
-explain select id from books where id = 10;
-```
-
-As you can see the last two selects produced the same plan...which is odd...
-there are basically two types of explains available...we usually see the *newer*, shorter one.
-
-
-```sql
-set hive.explain.user=false;
-
-explain select author_id from books where id = 10;
-explain select id from books where id = 10;
 ```
 
 ## Explaining a group by
@@ -412,6 +399,7 @@ explain select id from books where id = 10;
 Hive uses "shuffles" to do group by's and count()-s; shuffle should be considered as a heavy operation
 
 ```sql
+explain select author_id from books group by author_id;
 explain select count(*), author_id from books group by author_id;
 ```
 The new explain hides how this is being done...but the old give more detail about it.
@@ -433,11 +421,6 @@ explain analyze
  select a.name, count(*) c from authors a
  group by a.name;
 ```
-
-### Visual Explain
-
-Ambari has a feature for this
-
 
 ## Cost based optimizer
 
