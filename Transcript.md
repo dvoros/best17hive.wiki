@@ -366,6 +366,13 @@ explain select count(*) from customer where c_birth_month = 6;
 
 TODO-Dani
 
+Search tezui for tables read:
+
+* yourname.police_time
+* yourname.police_sorted
+
+Compare counters: bytes read
+
 There are all kind of counters being collected...take a look at the earlier ORC sort by-s background.
 
 # Explain, optimization
