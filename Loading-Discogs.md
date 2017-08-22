@@ -107,7 +107,6 @@ TBLPROPERTIES (
 "xmlinput.start"="<release ",
 "xmlinput.end"="</release>"
 );
-DROP TABLE IF EXISTS discogs_label_orc;
 LOAD DATA INPATH '/tmp/releases-clean.xml' INTO TABLE discogs_release_xml;
 
 DROP TABLE IF EXISTS discogs_label_xml;
