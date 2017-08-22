@@ -338,13 +338,13 @@ select count(*) from police.orc_police;
 select * from police.orc_police limit 10;
 
 create table police_time stored as orc as select * from police.orc_police order by time;
-select count(*) from police_time where incidntnum = 991008997;
+select count(*) from police_time where incidntnum = 100437505;
 
 create table police_ordered stored as orc as select * from police.orc_police order by incidntnum;
-select count(*) from police_ordered where incidntnum = 991008997;
+select count(*) from police_ordered where incidntnum = 100437505;
 
 create table police_sorted stored as orc as select * from police.orc_police sort by incidntnum;
-select count(*) from police_sorted where incidntnum = 991008997;
+select count(*) from police_sorted where incidntnum = 100437505;
 ```
 
 Try to find out:
