@@ -51,7 +51,6 @@ that, click on the small Driver Manager icon on the left and press the New
 button. Enter the following:
 
 - Class name: `org.apache.hive.jdbc.HiveDriver`
-- URL template: `jdbc:hive2://{host}[:{port}][/{database}]`
 - Default port: `10001`
 
 Download the Hive JDBC driver from here and add it with the Add File button:
