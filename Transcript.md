@@ -426,12 +426,12 @@ Decorates the plan with the actual row numbers.
 
 ```sql
 explain
- select a.name, count(*) c from books b, authors a
- where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
+ select a.name, count(*) c from authors a
+ group by a.name;
 
-explain analyze
- select a.name, count(*) c from books b, authors a
- where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
+explain analyze 
+ select a.name, count(*) c from authors a
+ group by a.name;
 ```
 
 ### Visual Explain
