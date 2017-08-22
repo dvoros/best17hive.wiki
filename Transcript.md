@@ -468,29 +468,7 @@ where (ca.ca_country='United States' and ca_address_sk = 26487 and c_current_add
 set hive.cbo.enable=true;
 ```
 
-### Join order
-
-#### left deep
-
-![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_1.png)
-
-#### bushy
-![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_2.png)
-
-#### consider the following tables
-![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_3.png)
-
-![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_4.png)
-
-![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_5.png)
-
-![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_9.png)
-
-![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_10.png)
-
-
-
-# Statistics
+### Statistics
 
 How to check and update statistics:
 
@@ -521,12 +499,33 @@ It holds informations about:
 * min/max
 
 
+### Join order
 
-# Joins
+#### left deep
+
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_1.png)
+
+#### bushy
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_2.png)
+
+#### consider the following tables
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_3.png)
+
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_4.png)
+
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_5.png)
+
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_9.png)
+
+![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_10.png)
+
+
+
+## Joins
 
 The utilized join type is choosen by the TezCompiler.
 
-## Shuffle join (Merge Join)
+### Shuffle join (Merge Join)
 
 * "reduce-side" join.
 
@@ -549,7 +548,7 @@ where (ca.ca_country='United States' and c_current_addr_sk = 26487)
  or (ca.ca_country='United States' and c_current_addr_sk = 2001);
 ```
 
-## semijoin reduction
+### semijoin reduction
 
 ```sql
 set hive.explain.user=false;
@@ -564,7 +563,7 @@ where (ca.ca_country='United States' and c_current_addr_sk = 26487)
  or (ca.ca_country='United States' and c_current_addr_sk = 2001);
 ```
 
-## Mapjoin
+### Mapjoin
 
 * small table must fit into memory
 * small table broadcast to all tasks streaming the big table
@@ -585,7 +584,7 @@ where (ca.ca_country='United States' and c_current_addr_sk = 26487)
 ```
 
 
-## Tune a select to be a mapjoin
+#### Tune a select to be a mapjoin
 
 ```sql
 set hive.auto.convert.join.noconditionaltask.size=336273448;
@@ -597,7 +596,7 @@ where (ca.ca_country='United States' and c_current_addr_sk = 26487)
  or (ca.ca_country='United States' and c_current_addr_sk = 2001);
 ```
 
-## Bucket Map Join
+### Bucket Map Join
 
 * Small table is dynamically bucketed and sent to the appropriate buckets of the large table
 * Largest table must be bucketed on join key
@@ -620,7 +619,7 @@ select * from t_bucket_big b join t_bucket_small s on (b.c_customer_sk=s.c_custo
 
 ```
 
-## Dynamically partitioned HashJoin
+### Dynamically partitioned HashJoin
 
 * Reduce-side join
 * Can use when tables are too large for
@@ -632,7 +631,7 @@ edge.
 * Small table must be able to fit in memory!
   * Small Table Size / # Reducers <= NoConditionalTaskSize
 
-# Vectorization
+## Vectorization
 
 ```sql
 set hive.vectorized.execution.enabled = true;
