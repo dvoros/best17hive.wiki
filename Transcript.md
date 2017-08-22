@@ -211,7 +211,7 @@ insert overwrite table c2 partition (c_birth_month=1)
 insert into table c2 partition (c_birth_month=2)
   select c_customer_sk from tpcds.customer where c_birth_month=2;
 
-insert overwrite table c2 partition (c_birth_month=3)
+insert into table c2 partition (c_birth_month=3)
   select c_customer_sk from tpcds.customer where c_birth_month=3;
 ```
 
