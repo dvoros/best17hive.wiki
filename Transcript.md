@@ -667,54 +667,98 @@ create table tx as
 We've already seen GROUP BY, but there's also GROUPING SETS, ROLLUP, and CUBE.
 
 ```sql
--- Plain vanilla GROUP BY on the police dataset
+-- PLAIN VANILLA GROUP BY
 SELECT 
-	category,
-	description,
-	dayofweek,
-	count(incidntnum)
+  Category,
+  Description,
+  COUNT(IncidntNum) AS no_incidents
 FROM police.orc_police
-GROUP BY
-	category,
-	description,
-	dayofweek;
+WHERE UPPER(category) LIKE ('%DRUG%')
+GROUP BY 
+  Category,
+  Description
+HAVING no_incidents > 3000 
+ORDER BY no_incidents DESC;
 
 -- GROUP BY WITH ROLLUP
-SELECT
-	category,
-	description,
-	dayofweek,
-	COUNT(incidntnum)
+SELECT 
+  Category,
+  Description,
+  COUNT(IncidntNum) AS no_incidents
 FROM police.orc_police
-GROUP BY
-	category,
-	description,
-	dayofweek
-WITH ROLLUP;
-
+WHERE category LIKE ('%DRUG%')
+GROUP BY 
+  Category,
+  Description
+WITH ROLLUP
+HAVING no_incidents > 3000 
+ORDER BY no_incidents DESC;
+ 
+-- GROUP BY WITH CUBE
+SELECT 
+  Category,
+  Description,
+  DayOfWeek,
+COUNT(IncidntNum) AS no_incidents
+FROM police.orc_police
+WHERE UPPER(category) LIKE ('%DRUG%') and UPPER(description) LIKE '%POSSESSION%'
+GROUP BY 
+  Category,
+  Description,
+  DayOfWeek
+WITH CUBE
+HAVING no_incidents > 2000 
+ORDER BY 
+  dayofweek DESC, 
+  category DESC, 
+  description DESC;
+ 
+-- GROUP BY WITH GROUPING SETS
+SELECT 
+  Category,
+  Description,
+  DayOfWeek,
+COUNT(IncidntNum) AS no_incidents
+FROM police.orc_police
+WHERE UPPER(category) LIKE ('%DRUG%') and UPPER(description) LIKE '%POSSESSION%'
+GROUP BY 
+  Category,
+  Description,
+  DayOfWeek
+GROUPING SETS ( (Category), 
+        (Description), 
+        (DayOfWeek), 
+        (Category, Description), 
+        (Description, DayOfWeek), 
+        (Category, Description, DayOfWeek) )
 ```
 
 # Analytical functions
 
 ```sql
-select t.sk, c.c_first_name, t.c_birth_month
-  from (
-    select c_birth_month, max(c_customer_sk) sk from customer group by c_birth_month
-  ) t
-  inner join customer c
-  on t.sk = c.c_customer_sk;
-
--- rewritten query, using analytical funtctions
-
-select * , rank()
-  over (partition by c_birth_month order by c_customer_sk desc) as rank
-  from customer limit 10;
-
-select * from (
-    select c_first_name, c_birth_month, c_customer_sk , rank()
-    over (partition by c_birth_month order by c_customer_sk desc) as rank from customer
-  ) ranked
-  where ranked.rank =1
+-- ANALYTICAL FUNCTIONS WITH THREE PARTITIONS, NO ORDER NO WINDOW
+SELECT 
+  IncidntNum,
+  Category,
+  Description,
+  DayOfWeek,
+  Time,
+  MAX(Time) OVER (PARTITION BY Category, Description, DayOfWeek)
+FROM police.orc_police
+ 
+-- ANALYTICAL FUNCTIONS WITH ORDER & WINDOW
+SELECT 
+  IncidntNum,
+  Category,
+  Description,
+  DayOfWeek,
+  Datum,
+  Time,
+  FIRST_VALUE(Time) OVER (PARTITION BY Datum ORDER BY Time ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS previous_time,
+  LAST_VALUE(Time) OVER (PARTITION BY Datum ORDER BY Time ROWS BETWEEN CURRENT ROW AND 1 FOLLOWING) AS next_time
+FROM police.orc_police
+WHERE datum LIKE '12/2%/2016'
+ORDER BY datum
 ```
 
 
