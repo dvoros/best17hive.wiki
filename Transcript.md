@@ -368,10 +368,13 @@ TODO-Dani
 
 Search tezui for tables read:
 
-* yourname.police_time
-* yourname.police_sorted
+* compare counters: bytes_read
+  * yourname.police_time
+  * yourname.police_sorted
+* take a look at the dag
+  * yourname.police_sorted
+  * yourname.police_ordered
 
-Compare counters: bytes read
 
 There are all kind of counters being collected...take a look at the earlier ORC sort by-s background.
 
