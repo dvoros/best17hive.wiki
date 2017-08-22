@@ -42,7 +42,33 @@ ssh -L10001:localhost:10001 sshuser@veszprem17-ssh.azurehdinsight.net -4
 
 ## DBeaver
 
+Get DBeaver from here: https://dbeaver.jkiss.org/download/
 
-Class name: org.apache.hive.jdbc.HiveDriver
-URL template: jdbc:hive2://{host}[:{port}][/{database}]
-Default port: 10001
+Windows users should choose from the ones with JRE.
+
+After installing and starting DBeaver, you'll have to add a new driver. To do
+that, click on the small Driver Manager icon on the left and press the New
+button. Enter the following:
+
+- Class name: `org.apache.hive.jdbc.HiveDriver`
+- URL template: `jdbc:hive2://{host}[:{port}][/{database}]`
+- Default port: `10001`
+
+Download the Hive JDBC driver from here and add it with the Add File button:
+https://s3.eu-central-1.amazonaws.com/hive-workshop/hive-jdbc-2.1.0.2.6.0.2-76-standalone.jar
+
+[[https://github.com/dvoros/best17hive/raw/master/wiki-images/dbeaver01.png]]
+
+Now create a new connection using the connection type you've just created with
+the following:
+ - JDBC URL: `jdbc:hive2://localhost:10001/default;transportMode=http`
+
+[[https://github.com/dvoros/best17hive/raw/master/wiki-images/dbeaver02.png]]
+
+Click Next and then Finish. Now double click the connection on the left and
+you should get an empty SQL window where you can issue Hive commands. Execute
+the following with `Ctrl + Enter`:
+
+```
+SELECT 1;
+```
