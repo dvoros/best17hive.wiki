@@ -350,7 +350,9 @@ Try to find out:
 
 # Execution engines
 
-TODO-Dani: MR + Tez + LLAP
+MR vs Tez vs Tez+LLAP
+
+[[https://github.com/dvoros/best17hive/raw/master/wiki-images/mr_tez_llap.png]]
 
 ```sql
 set hive.execution.engine=mr;
