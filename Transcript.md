@@ -363,9 +363,7 @@ set hive.execution.engine=mr;
 set hive.execution.engine=tez;
 
 select count(*), c_birth_month from customer group by c_birth_month;
-explain select count(*),c_birth_month from customer group by c_birth_month;
 select count(*) from customer where c_birth_month = 6;
-explain select count(*) from customer where c_birth_month = 6;
 ```
 
 ## Tez View
@@ -376,6 +374,11 @@ top right menu.
 
 Let's check the DAG for a Tez query and look at it's Graphical view. Also check
 the WASB_BYTES_READ metric on the DAG Counters tab.
+
+Look for these tables:
+ - police_time
+ - police_ordered
+ - police_sorted
 
 # Explain, optimization
 
