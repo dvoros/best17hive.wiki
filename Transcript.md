@@ -198,6 +198,8 @@ insert into table c2 partition (c_birth_month=3) values (444), (555);
 select * from c2;
 ```
 
+# FIXTHIS
+
 #### Populating a partitioned table
 
 Load data to this table from the TPCDS table:
@@ -225,11 +227,11 @@ select * from c2 where c_customer_sk in (1,111,444);
 
 #### Removing data from a partitioned table
 ```sql
-truncate c2;
+truncate table c2;
 show partitions c2;
-alter table drop partition (c_birth_month=1);
+alter table c2 drop partition (c_birth_month=1);
 show partitions c2;
-alter table drop partition (c_birth_month!=1);
+alter table c2 drop partition (c_birth_month!=1);
 show partitions c2;
 ```
 
@@ -331,13 +333,14 @@ describe formatted police.orc_police;
 select count(*) from police.orc_police;
 select * from police.orc_police limit 10;
 
-select * from police.orc_police where incidntnum = 991008997;
+create table police_time stored as orc as select * from police.orc_police order by time;
+select count(*) from police_time where incidntnum = 991008997;
 
 create table police_ordered stored as orc as select * from police.orc_police order by incidntnum;
-select * from police_ordered where incidntnum = 991008997;
+select count(*) from police_ordered where incidntnum = 991008997;
 
 create table police_sorted stored as orc as select * from police.orc_police sort by incidntnum;
-select * from police_sorted where incidntnum = 991008997;
+select count(*) from police_sorted where incidntnum = 991008997;
 ```
 
 Try to find out:
