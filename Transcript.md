@@ -4,28 +4,24 @@ Hive speaks an sql dialect which feels to be very similar to mysql at first...
 
 ## Creating your own database
 
-Let's see what we've got here!
 ```sql
+-- Let's see what we've got here!
 show databases;
-```
 
-Create a database where you'll store your tables. We'll refer to this as `myname`.
-```sql
+-- Create a database where you'll store your tables. We'll refer to this as `myname`.
 create database myname;
-```
 
-Be careful not to disturb others. It's quite simple to drop a database:
-```sql
+-- Be careful not to disturb others. It's quite simple to drop a database:
 drop database yourname cascade;
-```
 
-From now on, we'll be using our own `myname` database.
-```sql
+-- Recreate what we've just dropped
+create database myname;
+
+
+-- From now on, we'll be using our own `myname` database.
 use myname;
-```
 
-It should be empty. (unless your name is *default*) 
-```sql
+-- It should be empty. (unless your name is *default*) 
 show tables;
 ```
 
