@@ -300,6 +300,9 @@ currently the only format that supports ACID tables.
 # ACID
 
 To be able to update/delete, you'll have to enable ACID and use ACID tables.
+Before ACID support, Hive could only update whole partitions.
+
+ACID table = ORC + bucketed + "transactional"="true"
 
 ```
 CREATE TABLE t1_acid (a int, b string)
