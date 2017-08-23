@@ -191,8 +191,6 @@ insert into table c2 partition (c_birth_month=3) values (444), (555);
 select * from c2;
 ```
 
-# FIXTHIS
-
 #### Populating a partitioned table
 
 Load data to this table from the TPCDS table:
@@ -450,16 +448,17 @@ where (ca.ca_country='United States' and c_current_addr_sk = 26487)
 explain analyze
 select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
 join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
-where (ca.ca_country='United States' and ca_address_sk = 26487)
- or (ca.ca_country='United States' and ca_address_sk = 2001);
-
-explain analyze
-select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
-join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
 where (ca.ca_country='United States' and ca_address_sk = 26487 and c_current_addr_sk = 26487)
  or (ca.ca_country='United States' and ca_address_sk = 2001 and c_current_addr_sk = 2001);
 
 set hive.cbo.enable=true;
+
+explain analyze
+select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
+join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
+where (ca.ca_country='United States' and c_current_addr_sk = 26487)
+ or (ca.ca_country='United States' and c_current_addr_sk = 2001);
+
 ```
 
 ### Statistics
@@ -503,7 +502,8 @@ It holds informations about:
 #### consider the following tables
 ![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_3.png)
 
-# STORY of the tables
+A story for these tables: 
+We have a large supermarket-chain like tesco, and we are intrested in cat shampoo (a rare product) sales in every years december.
 
 ![alt text](https://2xbbhjxc6wk3v21p62t8n4d4-wpengine.netdna-ssl.com/wp-content/uploads/2015/03/cbo_5.png)
 
