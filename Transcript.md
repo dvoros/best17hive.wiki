@@ -275,7 +275,7 @@ select * from parbuck;
 # ORC
 
 Up until now, we've only seen delimited file formats, but Hive supports
-other formats as well. Hive proably works best with ORC files (Optimized
+other formats as well. Hive probably works best with ORC files (Optimized
 Row-Columnar File)
 
 ```
