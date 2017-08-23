@@ -35,10 +35,9 @@ Let's create two tables.
 ```sql
 create table books(id int, title string, author_id int);
 create table authors(id int, name string);
-```
 
-Now make up some authors and books.
-```sql
+-- Now make up some authors and books.
+
 insert into authors values
   (1, 'J. K. Rouling'),
   (2, 'J. R. R. Jr. R. C. S. Tolkien'),
@@ -56,10 +55,9 @@ insert into books values
   (80, 'Extremly Brief History of Time', 3),
   (90, 'Even Shorter History of Time', 3),
   (100, 'Star Wars MMXLIV', 5);
-```
 
-Some simple selects:
-```sql
+-- Some simple selects:
+
 select * from authors;
 select count(*) from authors;
 select * from books;
@@ -68,10 +66,9 @@ select count(*) from books;
 select * from books where id = 10;
 select * from books where author_id = 2;
 select count(*), author_id from books group by author_id;
-```
 
-You can use subqueries,
-```sql
+-- You can use subqueries,
+
 select count(*) from
   (select count(*) c, author_id from books group by author_id) t;
 ```
