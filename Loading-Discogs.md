@@ -151,5 +151,7 @@ CREATE TABLE discogs_label_orc STORED AS ORC AS SELECT * FROM discogs_label_xml 
 We'll download the files from HDFS to be able to save them for later:
 
 ```
-hdfs dfs -get /apps/hive/warehouse/disco.db/discogs_release_orc
+hdfs dfs -get /apps/hive/warehouse/discogs.db/discogs_artist_orc
+hdfs dfs -get /apps/hive/warehouse/discogs.db/discogs_release_orc
+hdfs dfs -get /apps/hive/warehouse/discogs.db/discogs_label_orc
 ```

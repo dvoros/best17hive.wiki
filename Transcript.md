@@ -346,6 +346,13 @@ Try to find out:
  - Where were the most robberies (category = ROBBERY)?
  - Do criminals take a break on the weekends?
 
+```
+select incidntnum, count(*) c from police.orc_police group by incidntnum order by c desc;
+
+select * from police.orc_police where incidntnum = 140135145;
+-- What a lovely Saturday night!
+```
+
 # Execution engines
 
 MR vs Tez vs Tez+LLAP
@@ -847,22 +854,25 @@ You'll find three tables there:
 Schema:
 
 ```
-DROP TABLE IF EXISTS discogs_release_orc;
-CREATE TABLE discogs_release_orc(artist_names ARRAY<STRING>, label_names ARRAY<STRING>,
-  title STRING, genres ARRAY<STRING>, styles ARRAY<STRING>, country STRING, released STRING)
-STORED AS ORC;
+DROP TABLE IF EXISTS discogs_release_text;
+CREATE EXTERNAL TABLE discogs_release_text(artist_names ARRAY<STRING>, label_names ARRAY<STRING>,
+ title STRING, genres ARRAY<STRING>, styles ARRAY<STRING>, country STRING, released STRING)
+STORED AS TEXTFILE
+LOCATION '/data/discogs_release_text';
 
-DROP TABLE IF EXISTS discogs_artist_orc;
-CREATE TABLE discogs_artist_orc(name STRING, realname STRING, namevariations ARRAY<STRING>,
+DROP TABLE IF EXISTS discogs_artist_text;
+CREATE EXTERNAL TABLE discogs_artist_text(name STRING, realname STRING, namevariations ARRAY<STRING>,
   aliases ARRAY<STRING>, profile STRING, members ARRAY<STRING>, groups ARRAY<STRING>,
   images ARRAY<STRING>, urls ARRAY<STRING>)
-STORED AS ORC;
+STORED AS TEXTFILE
+LOCATION '/data/discogs_artist_text';
 
-DROP TABLE IF EXISTS discogs_label_orc;
-CREATE TABLE discogs_label_orc(name STRING, parentlabel STRING,
+DROP TABLE IF EXISTS discogs_label_text;
+CREATE EXTERNAL TABLE discogs_label_text(name STRING, parentlabel STRING,
   sublabels ARRAY<STRING>, contactinfo STRING,
   profile STRING, images ARRAY<STRING>, urls ARRAY<STRING>)
-STORED AS ORC;
+STORED AS TEXTFILE
+LOCATION '/data/discogs_label_text';
 ```
 
 Try to get familiar with these, check if you find your favorite bands in there.
@@ -872,22 +882,22 @@ with this data set. Extra credit if you can combine this with the SF police data
 A few simple examples:
 
 ```
-select * from discogs_release_orc limit 10;
+SELECT * FROM discogs.discogs_release_text LIMIT 10;
 
-select count(*) from discogs_release_orc where artist_names[0] = "Willie Rosario";
+SELECT count(*) FROM discogs.discogs_release_text WHERE artist_names[0] = "Willie Rosario";
 
-select title, count(distinct artist_names) cnt from discogs_release_orc
-group by title order by cnt desc limit 10;
+SELECT title, count(distinct artist_names) cnt FROM discogs.discogs_release_text
+GROUP BY title ORDER BY cnt DESC LIMIT 10;
 
-select wordintitle, count(distinct artist_names) cnt from discogs.discogs_release_orc
-lateral view explode(split(title, ' ')) tmp as wordintitle  group by wordintitle
-order by cnt desc limit 10;
+SELECT wordintitle, COUNT(distinct artist_names) cnt FROM discogs.discogs_release_text
+LATERAL VIEW explode(split(title, ' ')) tmp AS wordintitle GROUP BY wordintitle
+ORDER BY cnt DESC LIMIT 10;
 
-select artist_names, count(*) cnt from discogs_release_orc 
-group by artist_names order by cnt desc limit 25;
+SELECT artist_names, count(*) cnt FROM discogs.discogs_release_text 
+GROUP BY artist_names ORDER BY cnt DESC LIMIT 25;
 
-select artist, count(*) cnt from discogs_release_orc lateral view explode(artist_names) tmptable as artist
-group by artist order by cnt desc limit 25;
+SELECT artist, count(*) cnt FROM discogs.discogs_release_text LATERAL VIEW explode(artist_names) tmptable AS artist
+GROUP BY artist ORDER BY cnt DESC LIMIT 25;
 
-select country, count(*) cnt from discogs_release_orc group by country order by cnt desc limit 25;
+SELECT country, count(*) cnt FROM discogs.discogs_release_text GROUP BY country ORDER BY cnt DESC LIMIT 25;
 ```
