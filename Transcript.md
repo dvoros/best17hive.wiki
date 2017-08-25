@@ -6,41 +6,40 @@ Hive speaks an sql dialect which feels to be very similar to mysql at first...
 
 ```sql
 -- Let's see what we've got here!
-show databases;
+SHOW DATABASES;
 
 -- Create a database where you'll store your tables. We'll refer to this as `myname`.
-create database myname;
+CREATE DATABASE myname;
 
 -- Be careful not to disturb others. It's quite simple to drop a database:
-drop database yourname cascade;
+DROP DATABASE yourname CASCADE;
 
 -- Recreate what we've just dropped
-create database myname;
-
+CREATE DATABASE myname;
 
 -- From now on, we'll be using our own `myname` database.
-use myname;
+USE myname;
 
 -- It should be empty. (unless your name is *default*) 
-show tables;
+SHOW TABLES;
 ```
 
 # Some basic SQL
 
 Let's create two tables.
 ```sql
-create table books(id int, title string, author_id int);
-create table authors(id int, name string);
+CREATE TABLE books(id INT, title STRING, author_id INT);
+CREATE TABLE authors(id INT, name STRING);
 
 -- Now make up some authors and books.
 
-insert into authors values
+INSERT INTO authors VALUES
   (1, 'J. K. Rouling'),
   (2, 'J. R. R. Jr. R. C. S. Tolkien'),
   (3, 'Steven Hawkings'),
   (4, 'Virginia Woolf');
 
-insert into books values
+INSERT INTO books VALUES
   (10, 'The Hobbit', 2),
   (20, 'The Ring', 2),
   (30, 'The return of the Ring', 2),
@@ -54,56 +53,56 @@ insert into books values
 
 -- Some simple selects:
 
-select * from authors;
-select count(*) from authors;
-select * from books;
-select count(*) from books;
+SELECT * FROM authors;
+SELECT COUNT(*) FROM authors;
+SELECT * FROM books;
+SELECT COUNT(*) FROM books;
 
-select * from books where id = 10;
-select * from books where author_id = 2;
-select count(*), author_id from books group by author_id;
+SELECT * FROM books WHERE id = 10;
+SELECT * FROM books WHERE author_id = 2;
+SELECT COUNT(*), author_id FROM books GROUP BY author_id;
 
 -- You can use subqueries,
 
-select count(*) from
-  (select count(*) c, author_id from books group by author_id) t;
+SELECT COUNT(*) FROM
+  (SELECT COUNT(*) c, author_id FROM books GROUP BY author_id) t;
 ```
 
 Joining
 ```sql
-select a.name, b.title from books b join authors a on b.author_id = a.id;
+SELECT a.name, b.title FROM books b JOIN authors a ON b.author_id = a.id;
 ```
 
 Other join types
 ```sql
-select a.name, b.title from books b left outer join authors a on b.author_id = a.id;
-select a.name, b.title from books b right outer join authors a on b.author_id = a.id;
-select a.name, b.title from books b full outer join authors a on b.author_id = a.id;
-select a.name, b.title from books b inner join authors a on b.author_id = a.id;
+SELECT a.name, b.title FROM books b LEFT OUTER JOIN authors a ON b.author_id = a.id;
+SELECT a.name, b.title FROM books b RIGHT OUTER JOIN authors a ON b.author_id = a.id;
+SELECT a.name, b.title FROM books b FULL OUTER JOIN authors a ON b.author_id = a.id;
+SELECT a.name, b.title FROM books b INNER JOIN authors a ON b.author_id = a.id;
 
-select a.name, b.title from books b, authors a where b.author_id = a.id;
+SELECT a.name, b.title FROM books b, authors a WHERE b.author_id = a.id;
 ```
 
 Do some grouping:
 ```sql
-select a.name, count(*) c
-  from books b, authors a
-  where b.author_id = a.id
-  group by b.author_id, a.name;
+SELECT a.name, COUNT(*) c
+  FROM books b, authors a
+  WHERE b.author_id = a.id
+  GROUP BY b.author_id, a.name;
 
-select a.name, count(*) c
-  from books b, authors a
-  where b.author_id = a.id
-  group by b.author_id, a.name order by c;
+SELECT a.name, COUNT(*) c
+  FROM books b, authors a
+  WHERE b.author_id = a.id
+  GROUP BY b.author_id, a.name ORDER BY c;
 
-select a.name, b.title
-  from books b, authors a
-  where b.author_id = a.id and a.name='J. K. Rouling';
+SELECT a.name, b.title
+  FROM books b, authors a
+  WHERE b.author_id = a.id AND a.name='J. K. Rouling';
 
-select a.name, count(*) c
-  from books b, authors a
-  where b.author_id = a.id
-  group by b.author_id, a.name having c >=3 ;
+SELECT a.name, COUNT(*) c
+  FROM books b, authors a
+  WHERE b.author_id = a.id
+  GROUP BY b.author_id, a.name HAVING c >=3 ;
 ```
 
 https://cwiki.apache.org/confluence/display/Hive/LanguageManual+DDL
@@ -114,11 +113,11 @@ Let's return to creating databases and tables. How are tables stored?
 
 ```sql
 
-create table t1(id int);
+CREATE TABLE t1(id INT);
 
-insert into t1 values (11), (22), (33);
-insert into t1 values (44), (55);
-insert into t1 values (66), (77);
+INSERT INTO t1 VALUES (11), (22), (33);
+INSERT INTO t1 VALUES (44), (55);
+INSERT INTO t1 VALUES (66), (77);
 ```
 
 Let's take a look at HDFS:
@@ -131,18 +130,18 @@ hdfs dfs -cat ...
 With more data types and custom delimiters:
 
 ```sql
-create table t2 (id int, name string, salary double);
-insert into t2 values (1, 'aaa', 2.3), (2, 'bbb', 1000000000);
+CREATE TABLE t2 (id INT, name STRING, salary DOUBLE);
+INSERT INTO t2 VALUES (1, 'aaa', 2.3), (2, 'bbb', 1000000000);
 
-create table t3 (id int, name string, salary double)
-row format delimited fields terminated by '|';
-insert into t3 values (1, 'aaa', 2.3), (2, 'bbb', 1000000000);
+CREATE TABLE t3 (id INT, name STRING, salary DOUBLE)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY '|';
+INSERT INTO t3 VALUES (1, 'aaa', 2.3), (2, 'bbb', 1000000000);
 ```
 
 Be careful though!
 
 ```sql
-insert into t3 values (1, 'vvv|bbb', 2.3), (2, 'bbb', 1000000000);
+INSERT INTO t3 VALUES (1, 'vvv|bbb', 2.3), (2, 'bbb', 1000000000);
 ```
 
 # Metadata
@@ -150,17 +149,17 @@ insert into t3 values (1, 'vvv|bbb', 2.3), (2, 'bbb', 1000000000);
 Let's take a look at what do we know about a table:
 
 ```sql
-show databases;
+SHOW DATABASES;
 
-show tables;
+SHOW TABLES;
 
-describe tpcds.customer;
+DESCRIBE tpcds.customer;
 
-describe extended tpcds.customer;
+DESCRIBE EXTENDED tpcds.customer;
 
-describe formatted tpcds.customer;
+DESCRIBE FORMATTED tpcds.customer;
 
-show create table t1;
+SHOW CREATE TABLE t1;
 ```
 
 # Partitioning
@@ -172,23 +171,23 @@ always partitioned.
 #### Creating a partitioned table
 
 ```sql
-select count(*) from tpcds.customer where c_birth_month=2;
+SELECT COUNT(*) FROM tpcds.customer WHERE c_birth_month=2;
 
-create table c2(c_customer_sk bigint) partitioned by (c_birth_month int);
+CREATE TABLE c2(c_customer_sk bigint) PARTITIONED BY (c_birth_month INT);
 
-select * from c2;
+SELECT * FROM c2;
 
-describe c2;
+DESCRIBE c2;
 ```
 
 #### Insert data into a partitioned table
 
 ```sql
-insert into table c2 partition (c_birth_month=1) values (111), (222), (333);
-insert into table c2 partition (c_birth_month=2) values (1), (2);
-insert into table c2 partition (c_birth_month=3) values (444), (555);
+INSERT INTO TABLE c2 PARTITION (c_birth_month=1) VALUES (111), (222), (333);
+INSERT INTO TABLE c2 PARTITION (c_birth_month=2) VALUES (1), (2);
+INSERT INTO TABLE c2 PARTITION (c_birth_month=3) VALUES (444), (555);
 
-select * from c2;
+SELECT * FROM c2;
 ```
 
 #### Populating a partitioned table
@@ -196,52 +195,51 @@ select * from c2;
 Load data to this table from the TPCDS table:
 
 ```sql
-insert overwrite table c2 partition (c_birth_month=1)
-  select c_customer_sk from tpcds.customer where c_birth_month=1;
+INSERT OVERWRITE TABLE c2 PARTITION (c_birth_month=1)
+  SELECT c_customer_sk FROM tpcds.customer WHERE c_birth_month=1;
 
-insert into table c2 partition (c_birth_month=2)
-  select c_customer_sk from tpcds.customer where c_birth_month=2;
+INSERT INTO table c2 PARTITION (c_birth_month=2)
+  SELECT c_customer_sk FROM tpcds.customer WHERE c_birth_month=2;
 
-insert into table c2 partition (c_birth_month=3)
-  select c_customer_sk from tpcds.customer where c_birth_month=3;
+INSERT INTO TABLE c2 PARTITION (c_birth_month=3)
+  SELECT c_customer_sk FROM tpcds.customer WHERE c_birth_month=3;
 ```
 
-The values 1,111,444 are not in tpcds.customer...
+The values 1, 111, 444 are not in tpcds.customer...
 ```sql
-select count(*) from tpcds.customer where c_customer_sk in (1,111,444);
+SELECT COUNT(*) FROM tpcds.customer WHERE c_customer_sk IN (1,111,444);
 ```
 
 Will this query return anything?
 ```sql
-select * from c2 where c_customer_sk in (1,111,444);
+SELECT * FROM c2 WHERE c_customer_sk IN (1,111,444);
 ```
 
 #### Removing data from a partitioned table
 ```sql
-truncate table c2;
-show partitions c2;
-alter table c2 drop partition (c_birth_month=1);
-show partitions c2;
-alter table c2 drop partition (c_birth_month!=1);
-show partitions c2;
+TRUNCATE TABLE c2;
+SHOW PARTITIONS c2;
+ALTER TABLE c2 DROP PARTITION (c_birth_month=1);
+SHOW PARTITIONS c2;
+ALTER TABLE c2 DROP PARTITION (c_birth_month!=1);
+SHOW PARTITIONS c2;
 ```
 
 #### Multiple inserts (Hive extension)
 
 ```sql
-from tpcds.customer
-insert overwrite table c2 partition (c_birth_month=1) select c_customer_sk
-insert overwrite table c2 partition (c_birth_month=2) select c_customer_sk
-insert overwrite table c2 partition (c_birth_month=3) select c_customer_sk
-;
+FROM tpcds.customer
+INSERT OVERWRITE TABLE c2 PARTITION (c_birth_month=1) SELECT c_customer_sk
+INSERT OVERWRITE TABLE c2 PARTITION (c_birth_month=2) SELECT c_customer_sk
+INSERT OVERWRITE TABLE c2 PARTITION (c_birth_month=3) SELECT c_customer_sk;
 ```
 
 #### Dynamic partitioning
 ```sql
-insert overwrite table c2 partition (c_birth_month)
-  select c_customer_sk,c_birth_month from tpcds.customer;
+INSERT OVERWRITE TABLE c2 PARTITION (c_birth_month)
+  SELECT c_customer_sk,c_birth_month FROM tpcds.customer;
 
-select count(*) from c2 where c_birth_month=8;
+SELECT COUNT(*) FROM c2 WHERE c_birth_month=8;
 ```
 
 # Bucketing
@@ -249,27 +247,27 @@ select count(*) from c2 where c_birth_month=8;
 Divide data into a fixed number of buckets.
 
 ```sql
-create table tb10(id int) clustered by (id) into 10 buckets;  
+CREATE TABLE tb10(id INT) CLUSTERED BY (id) INTO 10 BUCKETS;  
 
-insert into tb10 values (1), (5);
-insert into tb10 values (15), (6);
-insert into tb10 values (15);
-insert into tb10 values (10);
+INSERT INTO tb10 VALUES (1), (5);
+INSERT INTO tb10 VALUES (15), (6);
+INSERT INTO tb10 VALUES (15);
+INSERT INTO tb10 VALUES (10);
 
-select * from tb10;
+SELECT * FROM tb10;
 ```
 
 This can be combined with partitioning as well.
 
 ```sql
-create table parbuck (b int, c string)
-partitioned by (a int)
-clustered by (b) into 5 buckets;
+CREATE TABLE parbuck (b INT, c STRING)
+PARTITIONED BY (a INT)
+CLUSTERED BY (b) INTO 5 BUCKETS;
 
-insert into parbuck partition (a = 1) values (11, "eleven"), (12, 'twelve');
-insert into parbuck partition (a = 2) values (23, "twenty-three"), (24, 'twenty-four');
+INSERT INTO parbuck PARTITION (a = 1) VALUES (11, "eleven"), (12, 'twelve');
+INSERT INTO parbuck PARTITION (a = 2) VALUES (23, "twenty-three"), (24, 'twenty-four');
 
-select * from parbuck;
+SELECT * FROM parbuck;
 ```
 
 # ORC
@@ -278,19 +276,19 @@ Up until now, we've only seen delimited file formats, but Hive supports
 other formats as well. Hive probably works best with ORC files (Optimized
 Row-Columnar File)
 
-```
-create table t1 (a int, b string) stored as orc;
-insert into t1 values (1, "a");
+```sql
+CREATE TABLE t1 (a INT, b STRING) STORED AS ORC;
+INSERT INTO t1 VALUES (1, "a");
 
-select * from t1;
+SELECT * FROM t1;
 
-insert into t1 values (2, "b");
+INSERT INTO t1 VALUES (2, "b");
 ```
 
 Now let's try something new, updating a row.
 
-```
-update t1 set b = "B" where a = 2;
+```sql
+UPDATE t1 SET b = "B" WHERE a = 2;
 ```
 
 There are other supported file formats (RCFile, Avro, Parquet, Sequencefile,
@@ -304,19 +302,19 @@ Before ACID support, Hive could only update whole partitions.
 
 ACID table = ORC + bucketed + "transactional"="true"
 
-```
-CREATE TABLE t1_acid (a int, b string)
+```sql
+CREATE TABLE t1_acid (a INT, b STRING)
 CLUSTERED BY (a) INTO 2 BUCKETS STORED AS ORC
 TBLPROPERTIES ("transactional"="true");
 
-insert into t1_acid values (1, "a"), (2, "b");
-select * from t1_acid;
+INSERT INTO t1_acid VALUES (1, "a"), (2, "b");
+SELECT * FROM t1_acid;
 
-update t1_acid set b = "B" where a = 2;
-select * from t1_acid;
+UPDATE t1_acid SET b = "B" WHERE a = 2;
+SELECT * FROM t1_acid;
 
-delete from t1_acid where a = 2;
-select * from t1_acid;
+DELETE FROM t1_acid WHERE a = 2;
+SELECT * FROM t1_acid;
 ```
 
 Let's take a look at HDFS again!
@@ -326,19 +324,19 @@ Let's take a look at HDFS again!
 Let's try to work with something closer to reality. `police.orc_police` stores
 data from the SF Police Department. From https://data.sfgov.org/Public-Safety/Police-Department-Incidents/tmnf-yvry
 
-```
-describe formatted police.orc_police;
-select count(*) from police.orc_police;
-select * from police.orc_police limit 10;
+```sql
+DESCRIBE FORMATTED police.orc_police;
+SELECT COUNT(*) FROM police.orc_police;
+SELECT * FROM police.orc_police LIMIT 10;
 
-create table police_time stored as orc as select * from police.orc_police order by time;
-select count(*) from police_time where incidntnum = 100437505;
+CREATE TABLE police_time STORED AS ORC AS SELECT * FROM police.orc_police ORDER BY time;
+SELECT COUNT(*) FROM police_time WHERE incidntnum = 100437505;
 
-create table police_ordered stored as orc as select * from police.orc_police order by incidntnum;
-select count(*) from police_ordered where incidntnum = 100437505;
+CREATE TABLE police_ordered STORED AS ORC AS SELECT * FROM police.orc_police ORDER BY incidntnum;
+SELECT COUNT(*) FROM police_ordered WHERE incidntnum = 100437505;
 
-create table police_sorted stored as orc as select * from police.orc_police sort by incidntnum;
-select count(*) from police_sorted where incidntnum = 100437505;
+CREATE TABLE police_sorted STORED AS ORC AS SELECT * FROM police.orc_police SORT BY incidntnum;
+SELECT COUNT(*) FROM police_sorted WHERE incidntnum = 100437505;
 ```
 
 Try to find out:
@@ -346,10 +344,10 @@ Try to find out:
  - Where were the most robberies (category = ROBBERY)?
  - Do criminals take a break on the weekends?
 
-```
-select incidntnum, count(*) c from police.orc_police group by incidntnum order by c desc;
+```sql
+SELECT incidntnum, COUNT(*) c FROM police.orc_police GROUP BY incidntnum ORDER BY c DESC;
 
-select * from police.orc_police where incidntnum = 140135145;
+SELECT * FROM police.orc_police WHERE incidntnum = 140135145;
 -- What a lovely Saturday night!
 ```
 
@@ -360,11 +358,11 @@ MR vs Tez vs Tez+LLAP
 [[https://github.com/dvoros/best17hive/raw/master/wiki-images/mr_tez_llap.png]]
 
 ```sql
-set hive.execution.engine=mr;
-set hive.execution.engine=tez;
+SET hive.execution.engine=mr;
+SET hive.execution.engine=tez;
 
-select count(*), c_birth_month from customer group by c_birth_month;
-select count(*) from customer where c_birth_month = 6;
+SELECT COUNT(*), c_birth_month FROM customer GROUP BY c_birth_month;
+SELECT COUNT(*) FROM customer WHERE c_birth_month = 6;
 ```
 
 ## Tez View
@@ -386,15 +384,15 @@ Look for these tables:
 ## Getting started with explains
 
 ```sql
-use play;
+USE play;
 
-explain select * from authors;
+EXPLAIN SELECT * FROM authors;
 ```
 
 lets add a filter... and view a few more
 ```sql
-explain select * from books where id = 10;
-explain select title from books where id = 10;
+EXPLAIN SELECT * FROM books WHERE id = 10;
+EXPLAIN SELECT title FROM books WHERE id = 10;
 ```
 
 ## Explaining a group by
@@ -402,27 +400,28 @@ explain select title from books where id = 10;
 Hive uses "shuffles" to do group by's and count()-s; shuffle should be considered as a heavy operation
 
 ```sql
-explain select author_id from books group by author_id;
-explain select count(*), author_id from books group by author_id;
+EXPLAIN SELECT author_id FROM books GROUP BY author_id;
+EXPLAIN SELECT COUNT(*), author_id FROM books GROUP BY author_id;
 ```
 The new explain hides how this is being done...but the old give more detail about it.
 
 ## Execution informations
 
-Explain is fast&cheap beacuse it doesn't do any calculation - executing the query can give better insights.
+Explain is fast&cheap because it doesn't do any calculation - executing the
+query can give better insights.
 
 ### Explain analyze
 
 Decorates the plan with the actual row numbers.
 
 ```sql
-explain
- select a.name, count(*) c from authors a
- group by a.name;
+EXPLAIN
+ SELECT a.name, COUNT(*) c FROM authors a
+ GROUP BY a.name;
 
-explain analyze 
- select a.name, count(*) c from authors a
- group by a.name;
+EXPLAIN ANALYZE 
+ SELECT a.name, COUNT(*) c FROM authors a
+ GROUP BY a.name;
 ```
 
 ## Cost based optimizer
@@ -430,44 +429,44 @@ explain analyze
 CBO is still in development - so there might be corner cases when it bails out...
 
 ```sql
-explain
- select a.name, count(*) c from books b, authors a
- where b.author_id = a.id group by b.author_id, a.name having c >=3 ;
+EXPLAIN
+ SELECT a.name, COUNT(*) c FROM books b, authors a
+ WHERE b.author_id = a.id GROUP BY b.author_id, a.name HAVING c >=3 ;
 ```
 
 For this case there's a very simple workaround:
 
 ```sql
-explain
- select a.name, count(*) c from books b, authors a
- where b.author_id = a.id group by b.author_id, a.name having count(*) >=3 ;
+EXPLAIN
+ SELECT a.name, COUNT(*) c FROM books b, authors a
+ WHERE b.author_id = a.id GROUP BY b.author_id, a.name HAVING COUNT(*) >=3 ;
 ```
 
 ### Logical optimization
 
 The CBO may consider propagating conditions by logic.
 ```sql
-set hive.cbo.enable=false;
+SET hive.cbo.enable=false;
 
-explain analyze
-select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
-join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
-where (ca.ca_country='United States' and c_current_addr_sk = 26487)
- or (ca.ca_country='United States' and c_current_addr_sk = 2001);
+EXPLAIN ANALYZE
+SELECT c_customer_sk,ca_address_sk,c_current_addr_sk FROM customer c
+JOIN customer_address ca ON c.c_current_addr_sk = ca.ca_address_sk
+WHERE (ca.ca_country='United States' AND c_current_addr_sk = 26487)
+ OR (ca.ca_country='United States' AND c_current_addr_sk = 2001);
 
-explain analyze
-select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
-join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
-where (ca.ca_country='United States' and ca_address_sk = 26487 and c_current_addr_sk = 26487)
- or (ca.ca_country='United States' and ca_address_sk = 2001 and c_current_addr_sk = 2001);
+EXPLAIN ANALYZE
+SELECT c_customer_sk,ca_address_sk,c_current_addr_sk FROM customer c
+JOIN customer_address ca ON c.c_current_addr_sk = ca.ca_address_sk
+WHERE (ca.ca_country='United States' AND ca_address_sk = 26487 AND c_current_addr_sk = 26487)
+ OR (ca.ca_country='United States' AND ca_address_sk = 2001 AND c_current_addr_sk = 2001);
 
-set hive.cbo.enable=true;
+SET hive.cbo.enable=true;
 
-explain analyze
-select c_customer_sk,ca_address_sk,c_current_addr_sk from customer c
-join customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
-where (ca.ca_country='United States' and c_current_addr_sk = 26487)
- or (ca.ca_country='United States' and c_current_addr_sk = 2001);
+EXPLAIN ANALYZE
+SELECT c_customer_sk,ca_address_sk,c_current_addr_sk FROM customer c
+JOIN customer_address ca ON c.c_current_addr_sk = ca.ca_address_sk
+WHERE (ca.ca_country='United States' AND c_current_addr_sk = 26487)
+ OR (ca.ca_country='United States' AND c_current_addr_sk = 2001);
 
 ```
 
@@ -476,21 +475,21 @@ where (ca.ca_country='United States' and c_current_addr_sk = 26487)
 How to check and update statistics:
 
 ```sql
-set hive.stats.autogather=false;
+SET hive.stats.autogather=false;
 
-drop table ccc;
+DROP TABLE ccc;
 
-create table ccc as select * from tpcds.customer; 
+CREATE TABLE ccc AS SELECT * FROM tpcds.customer; 
 
-select count(*) from ccc;
+SELECT COUNT(*) FROM ccc;
 
-analyze table ccc compute statistics;
+ANALYZE TABLE ccc COMPUTE STATISTICS;
 
-select count(*) from ccc;
+SELECT COUNT(*) FROM ccc;
 
-set hive.stats.autogather=true;
+SET hive.stats.autogather=true;
 
-analyze table ccc compute statistics for columns;
+ANALYZE TABLE ccc COMPUTE STATISTICS FOR COLUMNS;
 ```
 
 It holds informations about:
@@ -541,16 +540,16 @@ join performed
 * This is the default/fallback join type.
 
 ```sql
-set hive.explain.user=false;
-set hive.auto.convert.join=false;
-set hive.tez.dynamic.semijoin.reduction=false;
+SET hive.explain.user=false;
+SET hive.auto.convert.join=false;
+SET hive.tez.dynamic.semijoin.reduction=false;
 
 
-explain
-select c_customer_sk,ca_address_sk,c_current_addr_sk from tpcds.customer c
-join tpcds.customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
-where (ca.ca_country='United States' and c_current_addr_sk = 26487)
- or (ca.ca_country='United States' and c_current_addr_sk = 2001);
+EXPLAIN
+SELECT c_customer_sk,ca_address_sk,c_current_addr_sk FROM tpcds.customer c
+JOIN tpcds.customer_address ca ON c.c_current_addr_sk = ca.ca_address_sk
+WHERE (ca.ca_country='United States' AND c_current_addr_sk = 26487)
+ OR (ca.ca_country='United States' AND c_current_addr_sk = 2001);
 ```
 
 ### Mapjoin
@@ -561,29 +560,29 @@ where (ca.ca_country='United States' and c_current_addr_sk = 26487)
 * outer table support only on big table
 
 ```sql
-set hive.explain.user=false;
-set hive.auto.convert.join=true;
-set hive.tez.dynamic.semijoin.reduction=true;
+SET hive.explain.user=false;
+SET hive.auto.convert.join=true;
+SET hive.tez.dynamic.semijoin.reduction=true;
 
 
-explain
-select c_customer_sk,ca_address_sk,c_current_addr_sk from tpcds.customer c
-join tpcds.customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
-where (ca.ca_country='United States' and c_current_addr_sk = 26487)
- or (ca.ca_country='United States' and c_current_addr_sk = 2001);
+EXPLAIN
+SELECT c_customer_sk,ca_address_sk,c_current_addr_sk FROM tpcds.customer c
+JOIN tpcds.customer_address ca ON c.c_current_addr_sk = ca.ca_address_sk
+WHERE (ca.ca_country='United States' AND c_current_addr_sk = 26487)
+ OR (ca.ca_country='United States' AND c_current_addr_sk = 2001);
 ```
 
 
 #### Tune a select to be a mapjoin
 
 ```sql
-set hive.auto.convert.join.noconditionaltask.size=336273448;
+SET hive.auto.convert.join.noconditionaltask.size=336273448;
 
-explain
-select c_customer_sk,ca_address_sk,c_current_addr_sk from tpcds.customer c
-join tpcds.customer_address ca on c.c_current_addr_sk = ca.ca_address_sk
-where (ca.ca_country='United States' and c_current_addr_sk = 26487)
- or (ca.ca_country='United States' and c_current_addr_sk = 2001);
+EXPLAIN
+SELECT c_customer_sk,ca_address_sk,c_current_addr_sk FROM tpcds.customer c
+JOIN tpcds.customer_address ca ON c.c_current_addr_sk = ca.ca_address_sk
+WHERE (ca.ca_country='United States' AND c_current_addr_sk = 26487)
+ OR (ca.ca_country='United States' AND c_current_addr_sk = 2001);
 ```
 
 ### Bucket Map Join
@@ -607,39 +606,39 @@ edge.
 
 
 ```sql
-set hive.auto.convert.join.noconditionaltask.size=100000;
-set hive.optimize.bucketmapjoin = true;
-set hive.optimize.bucketmapjoin.sortedmerge = true;
-set mapred.reduce.tasks = 8;
+SET hive.auto.convert.join.noconditionaltask.size=100000;
+SET hive.optimize.bucketmapjoin = true;
+SET hive.optimize.bucketmapjoin.sortedmerge = true;
+SET mapred.reduce.tasks = 8;
 
-drop table t_bucket_big;
-drop table t_bucket_small;
-create table t_bucket_big(c_customer_sk int) ;
-create table t_bucket_small(c_customer_sk int);  
+DROP TABLE t_bucket_big;
+DROP TABLE t_bucket_small;
+CREATE TABLE t_bucket_big(c_customer_sk INT) ;
+CREATE TABLE t_bucket_small(c_customer_sk INT);  
 
-from tpcds.customer
-insert overwrite table t_bucket_big select c_customer_sk
-insert overwrite table t_bucket_small select c_customer_sk where c_customer_sk%100==0
+FROM tpcds.customer
+INSERT OVERWRITE TABLE t_bucket_big SELECT c_customer_sk
+INSERT OVERWRITE TABLE t_bucket_small SELECT c_customer_sk WHERE c_customer_sk%100==0
 ;
 
-explain 
-select * from t_bucket_small b join t_bucket_big s on (b.c_customer_sk=s.c_customer_sk);
+EXPLAIN 
+SELECT * FROM t_bucket_small b JOIN t_bucket_big s ON (b.c_customer_sk=s.c_customer_sk);
 
 ```
 
 ## Vectorization
 
 ```sql
-set hive.vectorized.execution.enabled = true;
-set hive.vectorized.execution.reduce.enabled = true;
+SET hive.vectorized.execution.enabled = true;
+SET hive.vectorized.execution.reduce.enabled = true;
 
-set hive.vectorized.execution.enabled = false;
-set hive.vectorized.execution.reduce.enabled = false;
+SET hive.vectorized.execution.enabled = false;
+SET hive.vectorized.execution.reduce.enabled = false;
 
-drop table tx;
-create table tx as
-  select (x+100)/(x-100)*x*(x+23) / ((x -1) /100) / (x-1234)
-  from (select c_customer_sk x from customer) t;
+DROP TABLE tx;
+CREATE TABLE tx AS
+  SELECT (x+100)/(x-100)*x*(x+23) / ((x -1) /100) / (x-1234)
+  FROM (SELECT c_customer_sk x FROM customer) t;
 ```
 
 # Enhanced aggregation
@@ -742,21 +741,21 @@ ORDER BY datum
 ```
 
 
-# Lateral view
+# Lateral view, explode, split
 
 ```sql
-create table tt1 (id int, arr array<int>);
-insert into table tt1 select 20, array(5,6,7,8,9);
-insert into table tt1 select 10, array(1,2,3);
-select * from tt1;
-select id, arr[0], arr[2] from tt1;
+CREATE TABLE tt1 (id INT, arr ARRAY<INT>);
+INSERT INTO TABLE tt1 SELECT 20, ARRAY(5,6,7,8,9);
+INSERT INTO TABLE tt1 SELECT 10, ARRAY(1,2,3);
+SELECT * FROM tt1;
+SELECT id, arr[0], arr[2] FROM tt1;
 
-select id, a from tt1 lateral view explode (arr) aaa as a;
+SELECT id, a FROM tt1 LATERAL VIEW explode(arr) aaa AS a;
 
-create table tt2 (id int, s string);
-insert into tt2 values (1, "a,b,c"), (2, "x,y,z,w");
-select id, split(s,",") from tt2;
-select id, a from tt2 lateral view explode (split(s,",")) bbb as a;
+CREATE TABLE tt2 (id INT, s STRING);
+INSERT INTO tt2 VALUES (1, "a,b,c"), (2, "x,y,z,w");
+SELECT id, split(s, ",") FROM tt2;
+SELECT id, a FROM tt2 LATERAL VIEW explode(split(s, ",")) bbb AS a;
 ```
 
 
@@ -770,76 +769,74 @@ https://cwiki.apache.org/confluence/display/Hive/Configuration+Properties
 ## Skews
 
 ```sql
-select count(*) c, c_first_name
-  from customer
-  group by c_first_name
-  order by c desc
-  limit 20;
+SELECT COUNT(*) c, c_first_name
+  FROM customer
+  GROUP BY c_first_name
+  ORDER BY c DESC
+  LIMIT 20;
 
-create table cskew(c_customer_sk bigint, c_first_name string)
-  skewed by (c_first_name)
-  on ('', 'James', 'John', 'Robert', 'Michael', 'William',
+CREATE TABLE cskew(c_customer_sk BIGINT, c_first_name STRING)
+  SKEWED BY (c_first_name)
+  ON ('', 'James', 'John', 'Robert', 'Michael', 'William',
       'David', 'Richard', 'Charles', 'Joseph')
-  stored as orc;
+  STORED AS ORC;
 
-insert into table cskew select c_customer_sk, c_first_name from customer;
+INSERT INTO TABLE cskew SELECT c_customer_sk, c_first_name FROM customer;
 
-select count(*) from cskew where c_first_name='';
-select count(*) from cskew where c_first_name='Robert';
-select count(*) from cskew where c_first_name='Donald';
+SELECT COUNT(*) FROM cskew WHERE c_first_name='';
+SELECT COUNT(*) FROM cskew WHERE c_first_name='Robert';
+SELECT COUNT(*) FROM cskew WHERE c_first_name='Donald';
 ```
 
 ## Json, xml
 
 ```sql
-select get_json_object('{"a":123, "b": [1,"x", null]}', '$.b[1]');
+SELECT get_json_object('{"a":123, "b": [1,"x", null]}', '$.b[1]');
 
-select xpath ('<a><b id="1"><c/></b><b id="2"><c/></b></a>',
+SELECT xpath ('<a><b id="1"><c/></b><b id="2"><c/></b></a>',
   '/descendant::c/ancestor::b/@id');
 ```
 
 
 ## Sort by
 
-There are some custom language extensions which are usefull...like `SORT BY`.
+There are some custom language extensions which are useful, like `SORT BY`.
 
 ```sql
-drop table if exists tmp3;
-drop table if exists tmp3x;
-explain create table tmp3 as select c_first_name, c_last_name from tpcds_text_2.customer order by c_first_name;
-create table tmp3 as select c_first_name, c_last_name from tpcds_text_2.customer order by c_first_name;
+DROP TABLE IF EXISTS tmp3;
+DROP TABLE IF EXISTS tmp3x;
+EXPLAIN CREATE TABLE tmp3 AS SELECT c_first_name, c_last_name FROM tpcds_text_2.customer ORDER BY c_first_name;
+CREATE TABLE tmp3 AS SELECT c_first_name, c_last_name FROM tpcds_text_2.customer ORDER BY c_first_name;
 
-explain create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer sort by c_first_name;
-create table tmp3x as select c_first_name, c_last_name from tpcds_text_2.customer distribute by c_last_name sort by c_first_name;
+EXPLAIN CREATE TABLE tmp3x AS SELECT c_first_name, c_last_name FROM tpcds_text_2.customer SORT BY c_first_name;
+CREATE TABLE tmp3x AS SELECT c_first_name, c_last_name FROM tpcds_text_2.customer DISTRIBUTE BY c_last_name SORT BY c_first_name;
 ```
 
 Take a look at the Tez View.
-
 
 ## Partition pruning
 
 When the partition is not touched
 
-
-## count(distinct)
+## COUNT(DISTINCT)
 
 
 ```sql
-set hive.cbo.enable=false;
+SET hive.cbo.enable=false;
 
-explain
-select 'cbo-off',count(distinct c_birth_month) from customer;
-select 'cbo-off',count(distinct c_birth_month) from customer;
+EXPLAIN
+SELECT 'cbo-off', COUNT(DISTINCT c_birth_month) FROM customer;
+SELECT 'cbo-off', COUNT(DISTINCT c_birth_month) FROM customer;
 
-explain
-select 'advised',count(*) from (select distinct c_birth_month from customer) t;
-select 'advised',count(*) from (select distinct c_birth_month from customer) t;
+EXPLAIN
+SELECT 'advised', COUNT(*) FROM (SELECT DISTINCT c_birth_month FROM customer) t;
+SELECT 'advised', COUNT(*) FROM (SELECT DISTINCT c_birth_month FROM customer) t;
 
-set hive.cbo.enable=true;
+SET hive.cbo.enable=true;
 
-explain
-select 'cbo-on',count(distinct c_birth_month) from customer;
-select 'cbo-on',count(distinct c_birth_month) from customer;
+EXPLAIN
+SELECT 'cbo-on', COUNT(DISTINCT c_birth_month) FROM customer;
+SELECT 'cbo-on', COUNT(DISTINCT c_birth_month) FROM customer;
 ```
 
 
